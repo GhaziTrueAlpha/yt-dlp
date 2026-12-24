@@ -2812,6 +2812,9 @@ def js_to_json(code, vars={}, *, strict=False):
             escaped = re.sub(r'(?s)(")|\\(.)', process_escape, v)
             return f'"{escaped}"'
 
+        if v.startswith(('.', '-.')):
+            return v.replace('.', '0.', 1)
+
         for regex, base in INTEGER_TABLE:
             im = re.match(regex, v)
             if im:
@@ -2849,6 +2852,7 @@ def js_to_json(code, vars={}, *, strict=False):
         void\s0|(?:(?<![0-9])[eE]|[a-df-zA-DF-Z_$])[.a-zA-Z_$0-9]*|
         \b(?:0[xX][0-9a-fA-F]+|(?<!\.)0+[0-7]+)(?:{SKIP_RE}:)?|
         [0-9]+(?={SKIP_RE}:)|
+        (?<![\w.])-?\.(?:[0-9]+)(?:[eE][+-]?[0-9]+)?|
         !+
         ''', fix_kv, code)
 
